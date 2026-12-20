@@ -53,12 +53,18 @@ describe('Phonebook', () => {
     submitForm();
     expect(await screen.findByText('Alex Morgan')).toBeTruthy();
     expect(screen.getByText('555-12-34')).toBeTruthy();
-    expect(screen.getByLabelText('Name', { exact: true }).value).toBe('');
-    expect(screen.getByLabelText('Number', { exact: true }).value).toBe('');
-    const stored = JSON.parse(localStorage.getItem(STORAGE_KEY));
-    expect(stored).toHaveLength(5);
-    expect(stored[4]).toEqual({ id: expect.any(String), name: 'Alex Morgan', number: '555-12-34' });
-    expect(new Set(stored.map(({ id }) => id)).size).toBe(5);
+    await waitFor(() => {
+      expect(screen.getByLabelText('Name', { exact: true }).value).toBe('');
+      expect(screen.getByLabelText('Number', { exact: true }).value).toBe('');
+      const stored = JSON.parse(localStorage.getItem(STORAGE_KEY));
+      expect(stored).toHaveLength(5);
+      expect(stored[4]).toEqual({
+        id: expect.any(String),
+        name: 'Alex Morgan',
+        number: '555-12-34',
+      });
+      expect(new Set(stored.map(({ id }) => id)).size).toBe(5);
+    });
   });
 
   it('shows required validation errors and does not add an empty contact', async () => {
@@ -114,6 +120,12 @@ describe('Phonebook', () => {
     submitForm();
     await screen.findByText('Alex Morgan');
     fireEvent.click(screen.getByRole('button', { name: 'Delete Rosie Simpson' }));
+    await waitFor(() => {
+      const stored = JSON.parse(localStorage.getItem(STORAGE_KEY));
+      expect(stored).toHaveLength(4);
+      expect(stored.some(({ name }) => name === 'Alex Morgan')).toBe(true);
+      expect(stored.some(({ name }) => name === 'Rosie Simpson')).toBe(false);
+    });
     unmount();
     render(<App />);
     expect(screen.getByText('Alex Morgan')).toBeTruthy();
@@ -121,13 +133,13 @@ describe('Phonebook', () => {
     expect(screen.getAllByRole('listitem')).toHaveLength(4);
   });
 
-  it('persists an intentionally empty list without restoring the starter contacts', () => {
+  it('persists an intentionally empty list without restoring the starter contacts', async () => {
     const { unmount } = render(<App />);
     for (const button of screen.getAllByRole('button', { name: /^Delete / })) {
       fireEvent.click(button);
     }
     expect(screen.getByText('No contacts yet. Add your first contact.')).toBeTruthy();
-    expect(JSON.parse(localStorage.getItem(STORAGE_KEY))).toEqual([]);
+    await waitFor(() => expect(JSON.parse(localStorage.getItem(STORAGE_KEY))).toEqual([]));
     unmount();
     render(<App />);
     expect(screen.queryByRole('listitem')).toBeNull();
