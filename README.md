@@ -1,6 +1,4 @@
-# React Homework — Module 3: Forms
-
-GoIT Neoversity • Topic 6: Forms
+# Тема 6. Форми. Домашня робота
 
 **Phonebook** is a React application for managing a personal contact list. It
 demonstrates controlled inputs, form management and validation, React state and
@@ -11,7 +9,6 @@ with localStorage.
 
 - [GitHub repository](https://github.com/fedorstoiets/goit-neo-react-hw-module3)
 - [Live application on Vercel](https://goit-neo-react-hw-module3-new.vercel.app/)
-- [Download the latest repository ZIP](https://github.com/fedorstoiets/goit-neo-react-hw-module3/archive/refs/heads/main.zip)
 
 ## Implemented functionality
 
